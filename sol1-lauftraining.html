@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOL 1 · Lauftraining</title>
+<meta name="claude:search" content="Interaktiver SOL-Auftrag für das Wahlfach Lauftraining (Sport, Sekundarstufe): «Was passiert beim Laufen in meinem Körper?». Posten mit Fortschrittsanzeige, Mythen-Check, Zuordnen und Reihenfolge mit direktem Feedback, Puls-Experiment mit 15-Sekunden-Timer, Anstrengungsskala und Schreibaufträge. Am Schluss PDF-Export zur Abgabe. Gestaltet in Tartanbahn-Rot und Rasengrün.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* IDEA: das Arbeitsheft als Laufbahn – Kopf in Tartanrot mit weissen Bahnlinien, Posten als Register
+   COLOUR and TYPE: Tartanrot #B5401F, Rasengrün #2E7D4F, helles Grau; KG Second Chances Sketch für Titel, Calibri für Text */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F6F3,#151a17);--panel:light-dark(#fff,#1f2622);--ink:light-dark(#23282B,#e8ede9);--muted:light-dark(#5f6a66,#a9b5ae);
+--bx:light-dark(#B5401F,#f08a68);--bxink:#fff;--blush:light-dark(#FBEDE7,#3a241d);--sage:light-dark(#E8F3EC,#1d2e24);--sageacc:light-dark(#2E7D4F,#86cfa0);
+--cream:light-dark(#F7F7F3,#232a26);--hd:light-dark(#B5401F,#7d2b15);--line:light-dark(#dfe5e1,#36403a);--ok:light-dark(#2E7D4F,#86cfa0);--bad:light-dark(#b3261e,#f2958c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Calibri,Carlito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"KG Second Chances Sketch","Patrick Hand",Calibri,cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .35em;color:var(--bx)}
+h3{font-size:17px;margin:0 0 .4em}
+button,input,textarea,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lese{background:var(--cream)}
+.lese h4{font-size:18px;margin:16px 0 4px;color:var(--bx)}
+.lese p{line-height:1.6}
+.wort{background:var(--sage);border-left:4px solid var(--sageacc);border-radius:10px;padding:8px 14px;margin:12px 0;font-size:15px}
+.wort b.t{display:block;color:var(--sageacc);font-size:13px;margin-bottom:4px}
+.wort dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 16px;margin:0}
+</style>
+</head>
+<body>
+<style>
+.top{background-color:var(--hd);color:var(--bxink);padding:18px max(4vw,16px) 0;background-image:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.22) 46px 48px)}
+.top .in{max-width:860px;margin:0 auto}
+.top h1{color:#fff;font-size:clamp(30px,5vw,44px);margin:0}
+.fach{font-size:14px;opacity:.9}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prog{height:8px;background:rgba(255,255,255,.25);border-radius:99px;margin:14px 0 0;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;transition:width .4s}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:15px}
+.tabs button.on{background:var(--bg);color:var(--bx);font-weight:700}
+.tabs button .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:rgba(255,255,255,.4)}
+.tabs button.on .d{background:var(--line)}
+.tabs button .d.ok{background:#9fd8b0}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,16px) 40px}
+</style>
+<header class="top"><div class="in">
+  <div class="fach">Sport · Wahlfach Lauftraining · SOL-Auftrag 1</div>
+  <h1>Was passiert beim Laufen in meinem Körper?</h1>
+  <div class="prog" aria-label="Fortschritt"><i id="progbar" style="width:0"></i></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+
+<style>
+.box{border-radius:14px;padding:16px 18px;margin:0 0 16px;border-left:6px solid var(--bx);background:var(--panel)}
+.box.a{background:var(--blush)}.box.b{background:var(--sage);border-left-color:var(--sageacc)}.box.c{background:var(--cream);border-left-color:#8a8f7c}
+.box.info{border:1px solid var(--line);border-left:6px solid var(--bx)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bx);color:#fff;margin-bottom:6px}
+.box.b .tag{background:var(--sageacc)}
+.meta{font-size:14px;color:var(--muted);margin-top:6px}
+.lead{font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+label.f{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+input[type=text],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--bx) 45%,transparent);outline-offset:1px}
+textarea[readonly]{opacity:.8;background:var(--cream)}
+.btn{border:1px solid var(--bx);background:var(--bx);color:#fff;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:700;cursor:pointer}
+.btn.g{background:transparent;color:var(--bx)}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{font-size:14px;color:var(--muted)}
+.fb{margin-top:8px;font-weight:700}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.time{display:grid;grid-template-columns:3fr 8fr 14fr 14fr 6fr;gap:4px;margin:6px 0 4px}
+.time div{border:2px solid var(--bx);border-radius:10px;padding:8px 6px;font-size:13px;text-align:center;background:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.time div:nth-child(2),.time div:nth-child(4){background:var(--sage)}.time div:nth-child(3){background:var(--blush)}
+.time div.now{background:var(--bx);color:#fff}
+.ticks{display:grid;grid-template-columns:3fr 8fr 14fr 14fr 6fr;font-size:12px;color:var(--muted)}
+.clock{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.warn{background:var(--bx);color:#fff;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-weight:700}
+</style>
+<main id="main" aria-live="polite"></main>
+
+<style>
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;min-height:48px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left;min-height:44px;font-size:15px}
+.card.sel{border:2px solid var(--bx);background:var(--blush)}
+.card.ok{border-color:var(--ok);cursor:default}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.col{border:2px dashed var(--line);border-radius:12px;padding:10px;background:var(--panel)}
+.col button.drop{width:100%;margin-top:6px}
+.ord{list-style:none;padding:0;margin:8px 0}
+.ord li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 8px;margin-bottom:6px}
+.ord li.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.ord li.bad{border-color:var(--bad)}
+.ord .n{font-weight:700;width:1.6em;text-align:center;color:var(--bx)}
+.ord .tx{flex:1}
+.ord button{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:44px;height:44px;cursor:pointer}
+.rf{border-bottom:1px solid var(--line);padding:10px 0}
+.rf .bt{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.rf .bt button{min-width:120px}
+.rf .bt button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.rf .bt button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.model{background:var(--sage);border-radius:10px;padding:10px 14px;margin-top:8px;font-size:15px}
+.self{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:15px;margin-top:6px;align-items:center}
+.self label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.self input{width:22px;height:22px;accent-color:var(--bx)}
+.lz{border-bottom:1px solid var(--line);padding:8px 0}
+.check li{margin:6px 0;list-style:none}.check{padding:0}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.sol{color:#FF0000}.lp h3{margin-top:14px}
+.organs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:start}
+.organs svg{width:100%;height:auto;max-width:360px;display:block;margin:0 auto}
+details.k{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 8px}
+details.k summary{cursor:pointer;padding:10px 14px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+details.k summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bx);color:#fff;font-size:16px}
+details.k[open] summary::before{content:"–"}
+details.k p{margin:0;padding:0 14px 12px}
+.timer{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.timer .big{font-size:34px;font-weight:700;min-width:4ch;color:var(--bx);font-variant-numeric:tabular-nums}
+.pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pulse .numin{max-width:140px}
+.bars{margin-top:12px}
+.bar{display:grid;grid-template-columns:9em 1fr;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.bar .tr{height:30px;background:var(--cream);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar .tr i{display:flex;align-items:center;justify-content:flex-end;height:100%;padding-right:8px;color:#fff;font-style:normal;font-weight:700;background:var(--sageacc);transition:width .4s;white-space:nowrap}
+.bar.last .tr i{background:var(--bx)}
+.rng{width:100%;accent-color:var(--bx);height:44px}
+.scale{display:grid;grid-template-columns:4fr 3fr 3fr;gap:4px;font-size:13px;text-align:center;margin-top:4px}
+.scale div{padding:6px;border-radius:8px}
+.scale div:nth-child(1){background:var(--sage)}.scale div:nth-child(2){background:var(--cream);border:1px solid var(--line)}.scale div:nth-child(3){background:var(--blush)}
+.zone{font-weight:700;font-size:18px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#23282B;color:#fff;padding:12px 18px;border-radius:12px;max-width:92vw;z-index:9;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal.on{display:flex}.modal>div{background:var(--panel);border-radius:16px;padding:20px;max-width:420px}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal"><div><h2 style="font-size:30px">Wirklich neu beginnen?</h2><p>Alle Eingaben auf diesem iPad werden gelöscht. Das kann nicht rückgängig gemacht werden.</p><div class="row"><button class="btn g" data-act="modal-no">Abbrechen</button><button class="btn" data-act="modal-yes">Ja, alles löschen</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+{
+/* ===== Inhalte ===== */
+const ABGABE = "1. Sichere deine Arbeit als PDF. 2. Schicke das PDF per E-Mail an deine Lehrperson (auf dem iPad: Datei in «Dateien» öffnen, auf «Teilen» tippen und «Mail» wählen).";
+const RF = [
+ {s:"Seitenstechen bekommt man nur, wenn man vor dem Laufen getrunken hat.",r:"F",m:"Seitenstechen kann verschiedene Gründe haben, zum Beispiel einen zu schnellen Start oder einen vollen Magen. Ganz genau erforscht ist es noch nicht. Es hilft, langsamer zu laufen und tief auszuatmen."},
+ {s:"Wenn du läufst, schlägt dein Herz schneller.",r:"R",m:"Beim Laufen brauchen deine Muskeln mehr Sauerstoff. Darum pumpt das Herz schneller. Mehr dazu erfährst du in P2."},
+ {s:"Wer beim Laufen stark schwitzt, ist unsportlich.",r:"F",m:"Schwitzen kühlt deinen Körper. Auch gut trainierte Sportlerinnen und Sportler schwitzen viel."},
+ {s:"Je schneller du in jedem Training läufst, desto besser wird deine Ausdauer.",r:"F",m:"Das stimmt nicht. Warum, findest du in P3 heraus."},
+ {s:"Aufwärmen bereitet Herz, Muskeln und Gelenke auf die Belastung vor.",r:"R",m:"Beim Aufwärmen werden die Muskeln besser durchblutet und wärmer. So ist dein Körper bereit für die Belastung."}];
+const SORT = {
+ organ:{cols:{h:"Herz",l:"Lunge",m:"Muskeln"},cards:[
+  ["pumpt das Blut durch den ganzen Körper","h"],["ist ungefähr so gross wie eine Faust","h"],["Seine Schläge spürst du als Puls.","h"],
+  ["nimmt Sauerstoff aus der Luft auf","l"],["gibt Kohlendioxid ab","l"],
+  ["bewegen deine Beine und Arme","m"],["gewinnen mit Sauerstoff Energie aus der Nahrung","m"],["Bei ihrer Arbeit entsteht Wärme.","m"]]},
+ tempo:{cols:{l:"locker",m:"mittel",s:"schnell"},cards:[
+  ["Du kannst mit deiner Kollegin plaudern.","l"],["Anstrengung 3 von 10","l"],["20 Minuten mit Freunden durch den Wald laufen","l"],
+  ["Du kannst nur noch kurze Sätze sagen.","m"],["Anstrengung 6 von 10","m"],["10 Minuten zügig, aber gleichmässig laufen","m"],
+  ["Du bringst nur noch einzelne Wörter heraus.","s"],["Anstrengung 9 von 10","s"],["ein 80-m-Sprint am Sporttag","s"]]}};
+const ORDER = {
+ o2:["Du atmest Luft ein.","In der Lunge gelangt der Sauerstoff ins Blut.","Das Herz pumpt das Blut in den Körper.","Das Blut bringt den Sauerstoff zu den Muskeln.","Die Muskeln gewinnen mit dem Sauerstoff Energie für die Bewegung."]};
+const MODEL = {
+ puls:"Bei den Hampelmännern arbeiten die Muskeln mehr und brauchen mehr Sauerstoff. Darum schlägt das Herz schneller und pumpt mehr Blut mit Sauerstoff zu den Muskeln. Auch die Atmung wird schneller.",
+ luca:"Wenn Luca immer Vollgas läuft, wird er schnell müde und kann nicht lange laufen. Die Ausdauer wird vor allem mit lockerem Laufen aufgebaut, bei dem man noch plaudern kann. Nach schnellen Läufen braucht der Körper mehr Erholung."};
+const LZ = [["lz1","Ich kann erklären, was Herz, Lunge und Muskeln beim Laufen machen."],["lz2","Ich kann meinen Puls messen und erklären, warum er beim Laufen steigt."],["lz3","Ich kann mit dem Gesprächstest und der Anstrengungsskala mein Tempo einschätzen."],["lz4","Ich kann erklären, warum lockeres Laufen die Ausdauer verbessert."]];
+const LZV = ["kann ich gut","kann ich teilweise","kann ich noch nicht"];
+const ZONE = v => v<=4?"locker":v<=7?"mittel":"schnell";
+const MODS = [["start","0 · Start"],["p1","P1 · Mythen-Check"],["p2","P2 · Herz, Lunge, Muskeln"],["p3","P3 · Wie schnell?"],["abgabe","Abgabe"],["wahl","W · Wahlposten"]].concat(location.hash==="#lehrperson"?[["lp","LP · Lösungen"]]:[]);
+window.addEventListener("hashchange",()=>location.reload());
+const KEY = "lauftraining_sol1_v1";
+
+/* ===== Zustand ===== */
+const today = () => { const d = new Date(); return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear(); };
+const fresh = () => ({mod:0,f:{datum:today()},sort:{},ord:{},rf:{},lock:{},self:{},blocked:0,flags:{},pdf:false,clock:null});
+let S = fresh();
+try{ const r = localStorage.getItem(KEY); if(r) S = Object.assign(S, JSON.parse(r)); }catch(e){}
+if(S.mod>=MODS.length) S.mod=0;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const F = k => S.f[k] || "";
+let selCard = null;
+
+function shuffle(n){ let a; do{ a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} }while(a.every((v,i)=>v===i)); return a; }
+function ordState(id){ if(!S.ord[id]) S.ord[id]={o:shuffle(ORDER[id].length),tries:0,res:null}; return S.ord[id]; }
+function sortState(id){ if(!S.sort[id]) S.sort[id]={placed:{},tries:0,pool:shuffle(SORT[id].cards.length)}; return S.sort[id]; }
+
+/* ===== Puls ===== */
+const pv = k => { const n=parseInt(F(k),10); return n>=8 && n<=60 ? n*4 : null; };
+
+/* ===== Erledigt-Logik ===== */
+const WL = t => (String(t).toLowerCase().match(/[a-zäöüéèàß]+/g)||[]);
+const minW = min => Math.max(3, Math.round(min/6));
+function okLock(k,min){ const w=WL(F(k)); if(w.length<minW(min)) return false; if(new Set(w).size < w.length*0.6) return false; return w.filter(x=>/[aeiouyäöüéèà]/.test(x)).length >= w.length*0.7; }
+const sortDone = id => S.sort[id] && Object.keys(S.sort[id].placed).length === SORT[id].cards.length;
+const ordDone = id => !!(S.ord[id] && S.ord[id].solved);
+const done = {
+ start: () => !!(F("name").trim() && F("klasse").trim()),
+ p1: () => RF.every((q,i)=>S.rf[i]&&S.rf[i].ok),
+ p2: () => sortDone("organ") && ordDone("o2") && pv("p_ruhe") && pv("p_last") && !!S.lock.puls,
+ p3: () => sortDone("tempo") && !!F("rpe") && !!S.lock.luca,
+ abgabe: () => !!(LZ.every(([k])=>S.self[k]) && F("j1").trim() && F("j2").trim() && S.pdf),
+ wahl: () => false, lp: () => false };
+
+/* ===== Bausteine ===== */
+function field(k, label, opt={}){
+ const ro = S.lock[k] ? " readonly" : "";
+ const tag = opt.area ? `<textarea id="f_${k}" data-k="${k}" rows="${opt.rows||4}" spellcheck="false" autocomplete="off" autocorrect="off"${ro} placeholder="${esc(opt.ph||"")}">${esc(F(k))}</textarea>`
+  : `<input type="text" id="f_${k}" data-k="${k}" value="${esc(F(k))}" spellcheck="false" autocomplete="off"${opt.num?' inputmode="numeric" class="numin"':""}${ro} placeholder="${esc(opt.ph||"")}">`;
+ return (label?`<label class="f" for="f_${k}">${label}</label>`:"") + tag;
+}
+function lockField(k, label, min, model, ph){
+ const locked = S.lock[k];
+ return `${field(k,label,{area:1,rows:5,ph})}
+  ${locked ? `<div class="model"><b>Vergleiche mit der Musterlösung:</b> ${esc(model)}</div>
+    <div class="self" role="radiogroup" aria-label="Selbsteinschätzung">Meine Antwort: ${["stimmt überein","stimmt teilweise","fehlt etwas Wichtiges"].map(v=>`<label><input type="radio" name="s_${k}" data-self="${k}" value="${v}"${S.self[k]===v?" checked":""}> ${v}</label>`).join("")}</div>`
+  : `<div class="row" style="margin-top:8px"><span class="hint" id="c_${k}">${WL(F(k)).length} / ${minW(min)} Wörter · Schreibe in eigenen ganzen Sätzen. Nach dem Vergleichen ist deine Antwort gesperrt.</span>
+     <button class="btn g" data-act="lock" data-k="${k}" data-min="${min}"${okLock(k,min)?"":" disabled"}>Fertig – mit Lösung vergleichen</button></div>`}`;
+}
+function sortTask(id){
+ const st = sortState(id), T = SORT[id];
+ const pool = st.pool.filter(i => !(i in st.placed));
+ return `<p class="hint">Tippe zuerst eine Karte an, dann die passende Spalte.</p>
+ <div class="cards">${pool.map(i=>`<button class="card${selCard&&selCard.id===id&&selCard.i===i?" sel":""}" data-act="card" data-id="${id}" data-i="${i}">${esc(T.cards[i][0])}</button>`).join("") || `<span class="fb ok">Alle Karten richtig zugeordnet.</span>`}</div>
+ <div class="cols">${Object.entries(T.cols).map(([c,l])=>`<div class="col"><h3>${esc(l)}</h3>
+  ${Object.entries(st.placed).filter(([,v])=>v===c).map(([i])=>`<div class="card ok" style="margin-top:6px">✓ ${esc(T.cards[i][0])}</div>`).join("")}
+  ${pool.length?`<button class="btn g drop" data-act="drop" data-id="${id}" data-c="${c}">Hierhin legen</button>`:""}</div>`).join("")}</div>
+ <p class="fb bad" id="fb_${id}" hidden></p>`;
+}
+function orderTask(id){
+ const st = ordState(id), L = ORDER[id];
+ return `<ol class="ord">${st.o.map((ix,p)=>`<li class="${st.res?(st.res[p]?"ok":"bad"):""}"><span class="n">${p+1}</span><span class="tx">${esc(L[ix])}</span>
+   ${st.solved?"":`<button data-act="up" data-id="${id}" data-p="${p}" aria-label="nach oben"${p===0?" disabled":""}>↑</button><button data-act="down" data-id="${id}" data-p="${p}" aria-label="nach unten"${p===L.length-1?" disabled":""}>↓</button>`}</li>`).join("")}</ol>
+  ${st.solved?`<p class="fb ok">Richtig! Die Reihenfolge stimmt.</p>`:`<button class="btn" data-act="ordcheck" data-id="${id}">Reihenfolge prüfen</button>${st.res?`<p class="fb bad">${st.res.filter(Boolean).length} von ${L.length} stehen am richtigen Platz (grün). Verschiebe die roten und prüfe nochmals.</p>`:""}`}`;
+}
+const auftrag = (tag, title, body, meta, cls) => `<section class="box ${cls||""}"><span class="tag">${tag||"Auftrag"}</span><h3>${title}</h3>${body}${meta?`<p class="meta">${meta}</p>`:""}</section>`;
+const info = (title, body) => `<section class="box info"><h3>${title}</h3>${body}</section>`;
+const H2 = t => `<h2 style="font-size:clamp(30px,5vw,42px)">${t}</h2>`;
+
+const RUNNER = `<svg viewBox="0 0 330 260" role="img" aria-label="Läuferin mit Lunge, Herz und Beinmuskeln">
+ <g stroke="var(--ink)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85">
+  <path d="M154 60 L132 145"/><path d="M146 80 L116 108 L132 132"/><path d="M146 80 L178 104 L200 88"/>
+  <path d="M132 145 L98 186 L62 196"/><path d="M132 145 L170 176"/><path d="M170 176 L160 232"/></g>
+ <circle cx="156" cy="44" r="19" fill="var(--ink)" opacity=".85"/>
+ <g fill="#7fb6d9" stroke="#2b6a92" stroke-width="2"><ellipse cx="135" cy="96" rx="9" ry="16" transform="rotate(14 135 96)"/><ellipse cx="153" cy="99" rx="9" ry="16" transform="rotate(14 153 99)"/></g>
+ <path d="M146 106c-6-7-14-1-9 6l9 9 9-9c5-7-3-13-9-6z" fill="#d8312a"/>
+ <path d="M134 147 L168 175" stroke="var(--bx)" stroke-width="12" stroke-linecap="round"/>
+ <g stroke="var(--muted)" stroke-width="1.5"><path d="M162 88 L228 62"/><path d="M155 114 L228 114"/><path d="M160 166 L228 170"/></g>
+ <g font-size="17" font-weight="700" fill="var(--ink)" font-family="Calibri,Carlito,sans-serif"><text x="232" y="67">Lunge</text><text x="232" y="119">Herz</text><text x="232" y="175">Muskeln</text></g>
+</svg>`;
+
+const V = {};
+V.start = () => `${H2("Start")}
+ <p class="lead">Heute findest du heraus, was beim Laufen in deinem Körper passiert. Du arbeitest allein und in deinem Tempo. Am Schluss sicherst du deine Arbeit als PDF und schickst sie per E-Mail an deine Lehrperson.</p>
+ ${info("So funktioniert der Auftrag",`<ul><li>Du arbeitest selbstständig und allein.</li><li>Arbeite der Reihe nach durch die Posten P1, P2 und P3. Erledigte Posten bekommen oben einen grünen Punkt.</li><li>Zuerst hilfst du dir selbst: Lies die Texte im Posten nochmals. Wenn du nicht weiterkommst, darfst du die Lehrperson, die Aufsicht hat, ansprechen.</li><li>Bist du mit P1, P2 und P3 früher fertig? Dann löse die <b>Wahlposten</b> im Register «W», bevor du dein PDF sicherst.</li><li>Deine Eingaben bleiben auf diesem iPad gespeichert.</li></ul>
+  <h3 style="margin-top:12px">Zeitplan (Richtwerte)</h3>
+  <div class="time" id="timebar"><div>Start</div><div>P1 Mythen</div><div>P2 Herz, Lunge, Muskeln</div><div>P3 Wie schnell?</div><div>Abgabe</div></div>
+  <div class="ticks"><span>0'</span><span>3'</span><span>11'</span><span>25'</span><span>39'</span></div>
+  <div class="clock"><span id="clocktxt" class="hint">${S.clock?"":"Starte die Uhr, wenn du beginnst."}</span>${S.clock?"":`<button class="btn g" data-act="clock">Uhr starten</button>`}</div>`)}
+ ${info("Das brauchst du",`<ul><li>dieses iPad</li><li>In P2 gehst du kurz ins Palavrium, um dort 30 Hampelmänner zu machen. Nimm dein iPad mit.</li></ul>`)}
+ <section class="box"><h3>Wer bist du?</h3><div class="grid2"><div>${field("name","Vorname und Nachname")}</div><div>${field("klasse","Klasse")}</div><div>${field("datum","Datum")}</div></div></section>`;
+
+V.p1 = () => `${H2("P1 · Mythen-Check")}
+ ${auftrag("","Stimmt das?",`<p>Über das Laufen hört man viele Behauptungen. <b>Entscheide</b> bei jeder Aussage: richtig oder falsch? Du bekommst sofort eine Rückmeldung.</p>
+  ${RF.map((q,i)=>{const a=S.rf[i]||{};return `<div class="rf"><div><b>${i+1}.</b> ${esc(q.s)}</div><div class="bt">${["R","F"].map(v=>`<button class="btn g ${a.v===v?(a.ok?"ok":"bad"):""}" data-act="rf" data-i="${i}" data-v="${v}"${a.ok?" disabled":""}>${v==="R"?"richtig":"falsch"}</button>`).join("")}</div>
+   ${a.v&&!a.ok?`<p class="fb bad">Nicht ganz. Überlege nochmals und versuche es erneut.</p>`:""}
+   ${a.ok?`<p class="fb ok">Richtig${q.r==="F"?", die Aussage ist falsch":""}.</p><div class="model">${esc(q.m)}</div>`:""}</div>`;}).join("")}`,"Sozialform: Einzelarbeit")}
+ <p class="hint">${done.p1()?"✓ P1 erledigt. Weiter zu P2.":"Löse alle fünf Aussagen."}</p>`;
+
+V.p2 = () => { const r=pv("p_ruhe"), l=pv("p_last");
+ return `${H2("P2 · Herz, Lunge, Muskeln")}
+ <section class="box lese"><span class="tag">Lesetext</span><h3>Dein Körper als Team</h3>
+  <p>Beim Laufen arbeiten viele Teile deines Körpers zusammen. Tippe auf die Kärtchen und lies, was sie machen.</p>
+  <div class="organs"><div>${RUNNER}<p class="hint" style="text-align:center">Eigene Grafik</p></div><div>
+  <details class="k"><summary>Das Herz</summary><p>Dein Herz ist ein Muskel und ungefähr so gross wie deine Faust. Es pumpt das Blut durch den ganzen Körper. Jeden Herzschlag spürst du als <b>Puls</b>. In Ruhe schlägt das Herz von Jugendlichen meist etwa 60- bis 100-mal pro Minute.</p></details>
+  <details class="k"><summary>Die Lunge</summary><p>Beim Einatmen strömt Luft in deine Lunge. Dort gelangt der <b>Sauerstoff</b> aus der Luft ins Blut. Beim Ausatmen gibst du <b>Kohlendioxid</b> ab. Das braucht dein Körper nicht mehr. Beim Laufen atmest du schneller und tiefer.</p></details>
+  <details class="k"><summary>Das Blut</summary><p>Das Blut ist das Transportmittel deines Körpers. Es bringt den Sauerstoff aus der Lunge zu den Muskeln.</p></details>
+  <details class="k"><summary>Die Muskeln</summary><p>Deine Muskeln bewegen Beine und Arme. Mit dem Sauerstoff gewinnen sie Energie aus der Nahrung. Bei ihrer Arbeit entsteht Wärme. Damit es dir nicht zu heiss wird, schwitzt du.</p></details>
+  </div></div>
+  <div class="wort"><b class="t">Worterklärungen</b><dl><div><b>Puls:</b> wie oft dein Herz pro Minute schlägt</div><div><b>Sauerstoff:</b> Teil der Luft, den dein Körper zum Leben braucht</div><div><b>Kohlendioxid:</b> Gas, das du ausatmest</div></dl></div></section>
+ ${auftrag("Auftrag 1","Wer macht was?",`<p><b>Ordne</b> jede Karte zu: Herz, Lunge oder Muskeln?</p>${sortTask("organ")}`,"Sozialform: Einzelarbeit")}
+ ${auftrag("Auftrag 2","Der Weg des Sauerstoffs",`<p><b>Bringe</b> die Sätze in die richtige Reihenfolge. Verschiebe sie mit den Pfeilen.</p>${orderTask("o2")}`,"Sozialform: Einzelarbeit")}
+ ${auftrag("Auftrag 3","Puls-Experiment",`<p><b>Miss</b> deinen Puls zweimal: zuerst in Ruhe, dann nach 30 Hampelmännern.</p>
+  <div class="model"><b>So findest du deinen Puls:</b> Lege Zeige- und Mittelfinger an die Innenseite deines Handgelenks, unterhalb des Daumens. Oder seitlich an den Hals, unter dem Kiefer. Miss nicht mit dem Daumen, denn er hat selbst einen Puls.</div>
+  <div class="pulse" style="margin-top:12px">
+   <div><h3>Messung 1 · in Ruhe</h3><p>Sitz eine Minute ruhig. Starte den Timer und zähle die Schläge, bis «Stopp» erscheint.</p>
+    <div class="timer"><button class="btn" data-act="timer" data-t="ruhe">15 Sekunden starten</button><span class="big" id="tm_ruhe">15</span></div>
+    ${field("p_ruhe","Schläge in 15 Sekunden",{num:1,ph:"z. B. 20"})}</div>
+   <div><h3>Messung 2 · nach Bewegung</h3><p>Geh mit deinem iPad kurz ins Palavrium und mach dort 30 Hampelmänner. Miss sofort danach, noch im Palavrium. Danach kommst du ruhig an deinen Platz zurück.</p>
+    <div class="timer"><button class="btn" data-act="timer" data-t="last">15 Sekunden starten</button><span class="big" id="tm_last">15</span></div>
+    ${field("p_last","Schläge in 15 Sekunden",{num:1,ph:"z. B. 32"})}</div></div>
+  <p class="hint">Kannst du heute nicht springen? Steh an deinem Platz 15-mal vom Stuhl auf und setz dich wieder. Wenn dir schwindlig wird, hör auf und sag es der Lehrperson.</p>
+  <div class="bars" id="pulsbars">${pulsBars()}</div>`,"Sozialform: Einzelarbeit")}
+ ${auftrag("Auftrag 4","Warum steigt dein Puls?",`${r&&l?lockField("puls","<b>Erkläre</b> in 2–3 Sätzen, warum dein Puls nach den Hampelmännern höher ist. Verwende die Wörter Muskeln, Sauerstoff und Herz.",80,MODEL.puls,"Bei den Hampelmännern …"):`<p class="hint">Dieser Auftrag erscheint, sobald du beide Messungen eingetragen hast.</p>`}`,"Sozialform: Einzelarbeit")}
+ <p class="hint">${done.p2()?"✓ P2 erledigt. Weiter zu P3.":""}</p>`; };
+function pulsBars(){ const r=pv("p_ruhe"), l=pv("p_last"), w=v=>Math.min(100,Math.round(v/220*100));
+ const bad = k => F(k).trim() && !pv(k);
+ return `${bad("p_ruhe")||bad("p_last")?`<p class="fb bad">Diese Zahl ist sehr ungewöhnlich. Zähle in 15 Sekunden nochmals und trage die Zahl der Schläge ein.</p>`:""}
+  <div class="bar"><span>In Ruhe</span><div class="tr"><i style="width:${r?w(r):0}%">${r?r+" pro Min.":""}</i></div></div>
+  <div class="bar last"><span>Nach Bewegung</span><div class="tr"><i style="width:${l?w(l):0}%">${l?l+" pro Min.":""}</i></div></div>
+  ${r&&l?`<p class="fb ok">Die App rechnet: Schläge in 15 Sekunden × 4 = Schläge pro Minute. ${l>r?`Dein Puls ist um ${l-r} Schläge pro Minute gestiegen.`:`Dein Puls ist nicht gestiegen. Hast du nach den Hampelmännern sofort gemessen? Versuche es nochmals.`}</p>`:`<p class="hint">Die App rechnet: Schläge in 15 Sekunden × 4 = Schläge pro Minute.</p>`}`; }
+
+V.p3 = () => { const v=+F("rpe")||0;
+ return `${H2("P3 · Wie schnell soll ich laufen?")}
+ <section class="box lese"><span class="tag">Lesetext</span><h3>Das richtige Tempo finden</h3>
+  <h4>Der Gesprächstest</h4><p>Beim <b>lockeren</b> Laufen kannst du dich noch in ganzen Sätzen unterhalten. Beim <b>mittleren</b> Tempo reicht die Luft nur noch für kurze Sätze. Beim <b>schnellen</b> Laufen bringst du nur noch einzelne Wörter heraus.</p>
+  <h4>Die Anstrengungsskala</h4><p>Du schätzt selbst ein, wie anstrengend es ist: 1 heisst ganz leicht, 10 heisst so anstrengend wie möglich. 1 bis 4 ist locker, 5 bis 7 ist mittel, 8 bis 10 ist schnell.</p>
+  <div class="scale"><div>1–4 · locker</div><div>5–7 · mittel</div><div>8–10 · schnell</div></div>
+  <h4>Warum locker laufen?</h4><p>Beim lockeren Laufen bekommen deine Muskeln genug Sauerstoff. Du kannst lange laufen, ohne ganz erschöpft zu sein. So gewöhnen sich Herz, Lunge und Muskeln Schritt für Schritt an die Belastung, und deine <b>Ausdauer</b> wird besser. Gute Läuferinnen und Läufer machen darum die meisten Trainings locker und laufen nur selten schnell. Nach einem schnellen Training braucht der Körper mehr <b>Erholung</b>.</p>
+  <div class="wort"><b class="t">Worterklärungen</b><dl><div><b>Ausdauer:</b> wie lange du eine Anstrengung durchhältst</div><div><b>Erholung:</b> Pause, in der sich der Körper wieder erholt</div></dl></div></section>
+ ${auftrag("Auftrag 1","Locker, mittel oder schnell?",`<p><b>Ordne</b> jede Karte dem passenden Tempo zu.</p>${sortTask("tempo")}`,"Sozialform: Einzelarbeit")}
+ ${auftrag("Auftrag 2","Wie anstrengend war es für dich?",`<p>Denk an deine 30 Hampelmänner aus P2. <b>Schätze</b> mit dem Schieberegler ein, wie anstrengend sie für dich waren.</p>
+  <input type="range" class="rng" min="1" max="10" step="1" value="${v||5}" data-rng="rpe" aria-label="Anstrengung von 1 bis 10">
+  <div class="scale"><div>1–4 · locker</div><div>5–7 · mittel</div><div>8–10 · schnell</div></div>
+  <p class="zone" id="zone">${v?`Anstrengung ${v} von 10: ${ZONE(v)}`:"Bewege den Regler."}</p>`,"Sozialform: Einzelarbeit")}
+ ${auftrag("Auftrag 3","Ein Tipp für Luca",`<p>Dein Kollege Luca will fitter werden. Er rennt in jedem Training so schnell er kann und ist danach jedes Mal völlig erschöpft.</p>
+  ${lockField("luca","<b>Erkläre</b> Luca in 2–3 Sätzen, warum das keine gute Idee ist und wie er besser trainiert.",80,MODEL.luca,"Luca, wenn du immer …")}`,"Sozialform: Einzelarbeit")}
+ <p class="hint">${done.p3()?"✓ P3 erledigt. Noch Zeit? Dann löse zuerst die Wahlposten (Register «W») und geh danach zur Abgabe.":""}</p>`; };
+
+V.abgabe = () => { const list = MODS.slice(0,4).map(([k,l])=>`<li>${done[k]()?"✓":"○"} ${esc(l)}</li>`).join("");
+ return `${H2("Abgabe")}
+ <section class="box info"><h3>Noch Zeit?</h3><p>Hast du P1 bis P3 erledigt und noch Zeit? Dann löse zuerst die <b>Wahlposten</b>. Sie erscheinen in deinem PDF, wenn du sie vor dem Sichern löst.</p><button class="btn g" data-act="mod" data-v="5">Zu den Wahlposten →</button></section>
+ <section class="box b"><span class="tag">Schritt 1</span><h3>Prüfe dich selbst</h3><p>Wie gut kannst du das jetzt? Wähle bei jedem Satz ehrlich aus.</p>
+  ${LZ.map(([k,t])=>`<div class="lz"><div>${esc(t)}</div><div class="self" role="radiogroup">${LZV.map(v=>`<label><input type="radio" name="s_${k}" data-self="${k}" value="${v}"${S.self[k]===v?" checked":""}> ${v}</label>`).join("")}</div></div>`).join("")}</section>
+ <section class="box"><span class="tag">Schritt 2</span><h3>Arbeitsjournal</h3>${field("j1","Heute ist mir gelungen …",{area:1,rows:3})}${field("j2","Schwierig war …",{area:1,rows:3})}</section>
+ <section class="box a"><span class="tag">Schritt 3</span><h3>Arbeit als PDF sichern und schicken</h3><ul class="check">${list}</ul>
+  <p>${esc(ABGABE)}</p>
+  <p class="hint">Im PDF stehen: deine Ergebnisse aus P1 bis P3, deine Pulswerte, deine Texte, «Prüfe dich selbst», das Arbeitsjournal und deine Wahlposten.</p>
+  <button class="btn" data-act="pdf" id="pdfbtn">PDF erstellen und sichern</button> <span class="hint" id="pdfmsg">${S.pdf?"✓ PDF wurde gesichert.":""}</span></section>
+ <section class="box info"><h3>Neu beginnen</h3><p class="hint">Nur wenn ein anderes Kind dieses iPad braucht oder du ganz von vorne beginnen willst.</p><button class="btn g" data-act="reset">Alle Eingaben löschen</button></section>`; };
+
+V.wahl = () => `${H2("W · Wahlposten (für Schnelle, freiwillig)")}
+ <p class="lead">Du hast P1 bis P3 erledigt? Super! Löse hier einen oder beide Wahlposten. Geh danach zurück zur Abgabe und sichere dein PDF.</p>
+ ${auftrag("W1","Mein Lieblingslauf",`<p><b>Beschreibe</b> einen Lauf, der dir gefallen hat oder der dir gefallen würde.</p>
+  <div class="grid2"><div>${field("w1o","Wo läufst du?")}</div><div>${field("w1d","Wie lange?")}</div><div>${field("w1a","Anstrengung (1–10)",{num:1})}</div></div>${field("w1g","Was gefällt dir an diesem Lauf?",{area:1,rows:3})}`,"Sozialform: Einzelarbeit")}
+ ${auftrag("W2","Quizfragen für BuzzerBattle",`<p><b>Erfinde</b> zwei Quizfragen zu diesem Auftrag mit je vier Antworten. Markiere die richtige Antwort. Vielleicht kommen sie in ein Quiz auf BuzzerBattle.</p>
+  ${[1,2].map(n=>`${field("w2q"+n,"Frage "+n)}<div class="grid2">${["A","B","C","D"].map(x=>`<div>${field("w2q"+n+x,"Antwort "+x)}</div>`).join("")}</div>
+  <div class="self">Richtig ist: ${["A","B","C","D"].map(x=>`<label><input type="radio" name="w2r${n}" data-self="w2r${n}" value="${x}"${S.self["w2r"+n]===x?" checked":""}> ${x}</label>`).join("")}</div>`).join("<hr style='border:0;border-top:1px solid var(--line);margin:14px 0'>")}`,"Sozialform: Einzelarbeit")}`;
+
+V.lp = () => { const sortSol = id => Object.entries(SORT[id].cols).map(([c,l])=>`<b>${esc(l)}:</b> <span class="sol">${SORT[id].cards.filter(x=>x[1]===c).map(x=>esc(x[0])).join("; ")}</span>`).join("<br>");
+ const ordSol = id => `<ol>${ORDER[id].map(s=>`<li class="sol">${esc(s)}</li>`).join("")}</ol>`;
+ return `<div class="lp">${H2("Lehrperson: Lösungen")}
+ <section class="box info"><h3>Lösungs-PDF</h3><p>Ein PDF mit allen Lösungen in Rot, in derselben Reihenfolge wie das PDF der SuS.</p><button class="btn" data-act="lpdf">Lösungs-PDF erstellen</button><p id="lpmsg" class="hint" role="status"></p></section>
+ <section class="box info"><p class="hint">Nur für die Lehrperson (Seite mit <b>#lehrperson</b> am Ende des Links öffnen). Technisch sind die Lösungen im Seitencode auffindbar.</p></section>
+ <section class="box"><span class="tag">P1</span><h3>Mythen-Check</h3><ol>${RF.map(q=>`<li>${esc(q.s)} <span class="sol">${q.r==="R"?"richtig":"falsch"} – ${esc(q.m)}</span></li>`).join("")}</ol></section>
+ <section class="box"><span class="tag">P2</span><h3>Auftrag 1 · Wer macht was?</h3><p>${sortSol("organ")}</p><h3>Auftrag 2 · Der Weg des Sauerstoffs</h3>${ordSol("o2")}
+  <h3>Auftrag 3 · Puls-Experiment</h3><p class="sol">Individuelle Werte. Erwartung: Ruhepuls meist etwa 60–100 pro Minute, nach den Hampelmännern deutlich höher. Werte unter 32 oder über 240 pro Minute nimmt die App nicht an.</p>
+  <h3>Auftrag 4 · Warum steigt dein Puls?</h3><p class="sol">${esc(MODEL.puls)}</p></section>
+ <section class="box"><span class="tag">P3</span><h3>Auftrag 1 · Locker, mittel oder schnell?</h3><p>${sortSol("tempo")}</p>
+  <h3>Auftrag 2 · Anstrengungsskala</h3><p class="sol">Individuelle Einschätzung; 1–4 locker, 5–7 mittel, 8–10 schnell.</p>
+  <h3>Auftrag 3 · Ein Tipp für Luca</h3><p class="sol">${esc(MODEL.luca)}</p></section>
+ <section class="box"><span class="tag">Abgabe und W</span><p class="sol">«Prüfe dich selbst», Arbeitsjournal und Wahlposten: individuell, keine Musterlösung.</p></section></div>`; };
+
+/* ===== Rendern ===== */
+const $ = id => document.getElementById(id);
+function render(keepScroll){
+ $("tabs").innerHTML = MODS.map(([k,l],i)=>`<button class="${i===S.mod?"on":""}" data-act="mod" data-v="${i}">${esc(l)}${k!=="wahl"&&k!=="lp"?`<span class="d${done[k]()?" ok":""}"></span>`:""}</button>`).join("");
+ $("progbar").style.width = (MODS.slice(0,5).filter(([k])=>done[k]()).length/5*100)+"%";
+ const y = window.scrollY;
+ $("main").innerHTML = `${clockWarn()}${V[MODS[S.mod][0]]()}
+  <div class="foot"><button class="btn g" data-act="mod" data-v="${S.mod-1}"${S.mod===0?" disabled":""}>← Zurück</button>${S.mod<MODS.length-1?`<button class="btn" data-act="mod" data-v="${S.mod+1}">Weiter: ${esc(MODS[S.mod+1][1])} →</button>`:""}</div>`;
+ if(keepScroll) window.scrollTo(0,y);
+ tickClock(); save();
+ const tb=$("tabs"), on=tb&&tb.querySelector("button.on"); if(on) tb.scrollLeft = on.offsetLeft - (tb.clientWidth-on.offsetWidth)/2;
+}
+function clockWarn(){ if(!S.clock) return ""; const m=(Date.now()-S.clock)/60000;
+ if(m>=39 && !S.pdf) return `<div class="warn">Noch 6 Minuten: Gehe jetzt zum Posten «Abgabe», fülle ihn aus und sichere dein PDF.</div>`; return ""; }
+function tickClock(){ const t=$("clocktxt"), bar=$("timebar"); if(!S.clock) return; const m=Math.floor((Date.now()-S.clock)/60000);
+ const seg=[3,11,25,39,45].findIndex(x=>m<x);
+ if(t) t.textContent = m>=45 ? "Die 45 Minuten sind um." : `Uhr: Minute ${m} von 45`;
+ if(bar) [...bar.children].forEach((d,i)=>d.classList.toggle("now",i===seg)); }
+setInterval(tickClock,20000);
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("on"),3200); }
+
+/* ===== Timer ===== */
+const TM = {};
+function startTimer(t, btn){ if(TM[t]) return; let s=15; const el=$("tm_"+t); btn.disabled=true; if(el) el.textContent=s;
+ TM[t]=setInterval(()=>{ s--; const e=$("tm_"+t); if(s>0){ if(e) e.textContent=s; } else { clearInterval(TM[t]); TM[t]=null; if(e) e.textContent="Stopp!"; const b=document.querySelector(`button[data-act=timer][data-t="${t}"]`); if(b){ b.disabled=false; b.textContent="Nochmals messen"; } const f=$("f_p_"+t); if(f) f.focus(); } },1000); }
+
+/* ===== Einfügen sperren ===== */
+const isField = el => el && el.matches && el.matches("input[type=text],textarea");
+const FL = {puls:"Auftrag P2.4",luca:"Auftrag P3.3",j1:"Arbeitsjournal",j2:"Arbeitsjournal"};
+const flag = el => { const k=el&&el.dataset&&el.dataset.k; if(k){ S.flags=S.flags||{}; S.flags[k]=true; } };
+const inputNote = () => { const f=[...new Set(Object.keys(S.flags||{}).map(k=>FL[k]||(k.startsWith("w")?"Wahlposten":k)))]; return f.length ? "Einfügen, Autovervollständigen oder Diktat erkannt in: "+f.join(", ") : "durchgehend getippt"; };
+const blockMsg = (el) => { S.blocked++; flag(el); save(); toast("Einfügen ist gesperrt. Schreib deinen Text selbst."); };
+["paste","drop"].forEach(ev=>document.addEventListener(ev,e=>{ if(isField(e.target)){ e.preventDefault(); blockMsg(e.target); } },true));
+document.addEventListener("dragover",e=>{ if(isField(e.target)) e.preventDefault(); },true);
+document.addEventListener("beforeinput",e=>{ if(isField(e.target) && /^insertFrom(Paste|Drop|Yank|PasteAsQuotation)/.test(e.inputType||"")){ e.preventDefault(); blockMsg(e.target); } },true);
+const lastVal = new WeakMap();
+document.addEventListener("focusin",e=>{ if(isField(e.target)) lastVal.set(e.target,e.target.value); });
+
+/* ===== Eingaben ===== */
+document.addEventListener("input",e=>{
+ const el=e.target;
+ if(el.dataset && el.dataset.rng){ S.f[el.dataset.rng]=el.value; const z=$("zone"); if(z) z.textContent=`Anstrengung ${el.value} von 10: ${ZONE(+el.value)}`; updateTabs(); return; }
+ if(isField(el) && el.dataset.k){
+  const prev = lastVal.has(el) ? lastVal.get(el) : F(el.dataset.k);
+  const grow = el.value.length - prev.length;
+  if(grow > 60 && !/^insert(Text|CompositionText|LineBreak|Paragraph)$/.test(e.inputType||"")){ el.value = prev; blockMsg(el); return; }
+  if(grow > 20 || /Paste|Drop|ReplacementText/.test(e.inputType||"")) flag(el);
+  lastVal.set(el, el.value); S.f[el.dataset.k] = el.value; save();
+  const k=el.dataset.k, c=$("c_"+k); if(c){ const b=document.querySelector(`button[data-act=lock][data-k="${k}"]`); c.textContent=`${WL(el.value).length} / ${b?minW(+b.dataset.min):""} Wörter · Schreibe in eigenen ganzen Sätzen. Nach dem Vergleichen ist deine Antwort gesperrt.`; if(b) b.disabled = !okLock(k,+b.dataset.min); }
+  if(k==="p_ruhe"||k==="p_last"){ const hadBoth = !!$("f_puls"); $("pulsbars").innerHTML=pulsBars(); if(!!(pv("p_ruhe")&&pv("p_last"))!==hadBoth){ el.blur(); render(true); } }
+  updateTabs();
+ }
+});
+document.addEventListener("change",e=>{
+ const el=e.target;
+ if(el.dataset.rng){ S.f[el.dataset.rng]=el.value; updateTabs(); }
+ if(el.dataset.self){ S.self[el.dataset.self]=el.value; updateTabs(); }
+});
+function updateTabs(){ const btns=$("tabs").children; MODS.forEach(([k],i)=>{ const d=btns[i]&&btns[i].querySelector(".d"); if(d) d.classList.toggle("ok",!!done[k]()); });
+ $("progbar").style.width=(MODS.slice(0,5).filter(([k])=>done[k]()).length/5*100)+"%"; save(); }
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act, id=b.dataset.id;
+ if(a==="mod"){ S.mod=+b.dataset.v; selCard=null; render(); window.scrollTo(0,0); return; }
+ if(a==="clock"){ S.clock=Date.now(); render(true); return; }
+ if(a==="timer"){ startTimer(b.dataset.t,b); return; }
+ if(a==="card"){ const i=+b.dataset.i; selCard = selCard&&selCard.id===id&&selCard.i===i ? null : {id,i}; render(true); return; }
+ if(a==="drop"){ if(!selCard||selCard.id!==id){ toast("Tippe zuerst eine Karte an."); return; } const st=sortState(id), card=SORT[id].cards[selCard.i];
+  if(card[1]===b.dataset.c){ st.placed[selCard.i]=b.dataset.c; selCard=null; render(true); }
+  else { st.tries++; const i=selCard.i; selCard=null; render(true); const fb=$("fb_"+id); fb.hidden=false; fb.textContent="Passt nicht in diese Spalte. Überlege nochmals: «"+card[0]+"»"; const c=document.querySelector(`.card[data-id="${id}"][data-i="${i}"]`); if(c){ c.classList.add("shake"); } save(); }
+  return; }
+ if(a==="up"||a==="down"){ const st=ordState(id), p=+b.dataset.p, q=a==="up"?p-1:p+1; [st.o[p],st.o[q]]=[st.o[q],st.o[p]]; st.res=null; render(true); return; }
+ if(a==="ordcheck"){ const st=ordState(id); st.tries++; st.res=st.o.map((ix,p)=>ix===p); st.solved=st.res.every(Boolean); render(true); return; }
+ if(a==="rf"){ const i=+b.dataset.i, v=b.dataset.v; const ok=RF[i].r===v; const prev=S.rf[i]||{tries:0}; S.rf[i]={v,ok,tries:prev.tries+1}; render(true); return; }
+ if(a==="lock"){ const k=b.dataset.k; if(!okLock(k,+b.dataset.min)){ toast("Schreibe zuerst deine eigene Antwort in ganzen Sätzen."); return; } S.lock[k]=true; render(true); return; }
+ if(a==="reset"){ $("modal").classList.add("on"); return; }
+ if(a==="modal-no"){ $("modal").classList.remove("on"); return; }
+ if(a==="modal-yes"){ try{ localStorage.removeItem(KEY); }catch(_){} S=fresh(); $("modal").classList.remove("on"); render(); window.scrollTo(0,0); return; }
+ if(a==="pdf"){ makePDF(); return; }
+ if(a==="lpdf"){ makeLoesungPDF(); return; }
+});
+
+/* ===== PDF ===== */
+let downloads = null;
+(async()=>{ try{ if(window.claude && claude.use) downloads = await claude.use("downloads"); }catch(_){} })();
+const clean = s => String(s||"").replace(/→/g,"->").replace(/[“”„]/g,'"').replace(/[‘’‚]/g,"'").replace(/×/g,"x").replace(/\t/g," ").replace(/\r/g,"").replace(/[^\x0A\x20-\x7E\xA0-\xFF–—•…€«»]/g,"");
+const dl = (blob,fname) => { const u=URL.createObjectURL(blob), a=document.createElement("a"); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
+async function newPdf(){
+ const L=window.PDFLib, doc=await L.PDFDocument.create(), fR=await doc.embedFont(L.StandardFonts.Helvetica), fB=await doc.embedFont(L.StandardFonts.HelveticaBold), fI=await doc.embedFont(L.StandardFonts.HelveticaOblique);
+ const K=72/25.4, PW=210*K, PH=297*K, pages=[], col=(r,g,b)=>L.rgb(r/255,g/255,b/255); let cur=-1, font=fR, size=11, tc=col(0,0,0), fc=col(0,0,0), dc=col(200,200,200);
+ const wd = s => font.widthOfTextAtSize(s,size)/K;
+ const o={ addPage(){ pages.push(doc.addPage([PW,PH])); cur=pages.length-1; return o; }, setPage(i){ cur=i-1; return o; }, getNumberOfPages:()=>pages.length,
+  setFont(n,s){ font=s==="bold"?fB:s==="italic"?fI:fR; return o; }, setFontSize(s){ size=s; return o; },
+  setTextColor(r,g,b){ tc=col(r,g,b); return o; }, setFillColor(r,g,b){ fc=col(r,g,b); return o; }, setDrawColor(r,g,b){ dc=col(r,g,b); return o; },
+  rect(x,y,w,h,st){ const a={x:x*K,y:PH-(y+h)*K,width:w*K,height:h*K}; pages[cur].drawRectangle(st==="F"?Object.assign(a,{color:fc}):Object.assign(a,{borderColor:dc,borderWidth:.8})); return o; },
+  line(x1,y1,x2,y2){ pages[cur].drawLine({start:{x:x1*K,y:PH-y1*K},end:{x:x2*K,y:PH-y2*K},thickness:.5,color:dc}); return o; },
+  splitTextToSize(t,w){ const out=[]; String(t).split("\n").forEach(par=>{ let line=""; par.split(" ").forEach(word=>{ while(wd(word)>w){ let i=word.length; while(i>1&&wd(word.slice(0,i))>w) i--; if(line){ out.push(line); line=""; } out.push(word.slice(0,i)); word=word.slice(i); } const t2=line?line+" "+word:word; if(wd(t2)<=w) line=t2; else { out.push(line); line=word; } }); out.push(line); }); return out; },
+  text(t,x,y,opt){ (Array.isArray(t)?t:[t]).forEach((s,i)=>{ if(!s) return; let xx=x*K; if(opt&&opt.align==="right") xx-=font.widthOfTextAtSize(s,size); pages[cur].drawText(s,{x:xx,y:PH-(y+i*size*1.15/K)*K,size,font,color:tc}); }); return o; },
+  async blob(){ return new Blob([await doc.save()],{type:"application/pdf"}); } };
+ return o; }
+function pdfKit(d){
+ const W=210, M=18, CW=W-2*M, BX=[181,64,31], INK=[35,40,43], GR=[95,106,102], RED=[255,0,0]; const k={W,M,CW,BX,INK,GR,RED,y:0};
+ k.need=h=>{ if(k.y+h>280){ d.addPage(); k.y=20; } };
+ k.h2=t=>{ k.need(14); k.y+=4; d.setFillColor(...BX); d.rect(M,k.y-4.5,2,6.5,"F"); d.setFont("helvetica","bold"); d.setFontSize(13); d.setTextColor(...BX); d.text(clean(t),M+4,k.y); k.y+=7; d.setTextColor(...INK); };
+ k.h3=t=>{ k.need(10); k.y+=1.5; d.setFont("helvetica","bold"); d.setFontSize(10.5); d.setTextColor(...INK); d.text(clean(t),M,k.y); k.y+=5.4; };
+ k.p=(t,o={})=>{ d.setFont("helvetica",o.b?"bold":o.i?"italic":"normal"); d.setFontSize(o.s||11); d.setTextColor(...(o.c||INK)); const ls=d.splitTextToSize(clean(t)||"–",CW-(o.ind||0)); ls.forEach(l=>{ k.need(5.6); d.text(l,M+(o.ind||0),k.y); k.y+=(o.lh||5.4); }); k.y+=o.gap??1.5; };
+ k.r=(t,o={})=>k.p(t,Object.assign({c:RED},o));
+ k.kv=(a,v)=>{ d.setFont("helvetica","bold"); d.setFontSize(10.5); const kl=d.splitTextToSize(clean(a),48); d.setFont("helvetica","normal"); const vl=d.splitTextToSize(clean(v)||"–",CW-52); const h=Math.max(kl.length,vl.length)*5.2+2; k.need(h); d.setFont("helvetica","bold"); d.text(kl,M,k.y); d.setFont("helvetica","normal"); d.text(vl,M+52,k.y); k.y+=h; d.setDrawColor(223,229,225); d.line(M,k.y-3.4,W-M,k.y-3.4); };
+ k.head=(title,sub)=>{ d.setFillColor(...BX); d.rect(0,0,W,34,"F"); d.setTextColor(255,255,255); d.setFont("helvetica","normal"); d.setFontSize(9.5); d.text(clean("Sport · Wahlfach Lauftraining · SOL-Auftrag 1"),M,11); d.setFont("helvetica","bold"); d.setFontSize(19); d.text(clean(title),M,22); d.setFont("helvetica","normal"); d.setFontSize(10.5); d.text(clean(sub),M,29.5); k.y=46; d.setTextColor(...INK); };
+ k.foot=(t)=>{ const n=d.getNumberOfPages(); for(let i=1;i<=n;i++){ d.setPage(i); d.setFont("helvetica","normal"); d.setFontSize(8.5); d.setTextColor(...GR); d.text(clean(t),M,290); d.text(`Seite ${i} / ${n}`,W-M,290,{align:"right"}); } };
+ return k; }
+const tr=(ok,tries)=>ok?`gelöst${tries?` (${tries} Fehlversuch${tries>1?"e":""})`:" (ohne Fehler)"}`:"nicht fertig";
+async function makePDF(){
+ const msg=$("pdfmsg");
+ if(!window.PDFLib){ msg.textContent="Das PDF-Werkzeug ist noch nicht geladen. Prüfe die Internetverbindung und lade die Seite neu."; return; }
+ if(!F("name").trim()){ msg.textContent="Trage zuerst deinen Namen ein (Posten Start)."; return; }
+ const d=await newPdf(); d.addPage(); const k=pdfKit(d);
+ k.head("Was passiert beim Laufen in meinem Körper?", `${F("name")} · Klasse ${F("klasse")} · ${F("datum")}`);
+ k.h2("P1 · Mythen-Check");
+ RF.forEach((q,i)=>{ const a=S.rf[i]; k.p(`${i+1}. ${q.s}`,{s:10.5,gap:.2}); k.p(a&&a.ok?`gelöst: ${q.r==="R"?"richtig":"falsch"}${a.tries>1?` (${a.tries-1} Fehlversuch${a.tries>2?"e":""})`:" (ohne Fehler)"}`:"nicht gelöst",{s:9.5,ind:4,c:k.GR}); });
+ k.h2("P2 · Herz, Lunge, Muskeln");
+ k.p(`Auftrag 1 · Wer macht was?: ${tr(sortDone("organ"),S.sort.organ&&S.sort.organ.tries)}`);
+ k.p(`Auftrag 2 · Der Weg des Sauerstoffs: ${ordDone("o2")?`gelöst (${S.ord.o2.tries}. Prüfung)`:"nicht fertig"}`);
+ k.h3("Auftrag 3 · Puls-Experiment");
+ k.kv("Puls in Ruhe", pv("p_ruhe")?`${F("p_ruhe")} Schläge in 15 Sekunden = ${pv("p_ruhe")} pro Minute`:"–");
+ k.kv("Puls nach Bewegung", pv("p_last")?`${F("p_last")} Schläge in 15 Sekunden = ${pv("p_last")} pro Minute`:"–");
+ if(pv("p_ruhe")&&pv("p_last")) k.kv("Unterschied", `${pv("p_last")-pv("p_ruhe")} Schläge pro Minute`);
+ k.h3("Auftrag 4 · Warum steigt dein Puls?"); k.p(F("puls")||"(noch offen)"); if(S.self.puls) k.p("Selbsteinschätzung nach Vergleich: "+S.self.puls,{s:9,i:1});
+ k.h2("P3 · Wie schnell soll ich laufen?");
+ k.p(`Auftrag 1 · Locker, mittel oder schnell?: ${tr(sortDone("tempo"),S.sort.tempo&&S.sort.tempo.tries)}`);
+ k.p(`Auftrag 2 · Anstrengung der Hampelmänner: ${F("rpe")?`${F("rpe")} von 10 (${ZONE(+F("rpe"))})`:"–"}`);
+ k.h3("Auftrag 3 · Ein Tipp für Luca"); k.p(F("luca")||"(noch offen)"); if(S.self.luca) k.p("Selbsteinschätzung nach Vergleich: "+S.self.luca,{s:9,i:1});
+ k.h2("Prüfe dich selbst");
+ LZ.forEach(([key,t])=>k.kv(t,S.self[key]||"–"));
+ k.h2("Arbeitsjournal");
+ k.kv("Heute ist mir gelungen …",F("j1")); k.kv("Schwierig war …",F("j2"));
+ const w1=F("w1o")||F("w1g"), w2=[1,2].some(n=>F("w2q"+n));
+ if(w1||w2){ k.h2("Wahlposten (freiwillig)");
+  if(w1){ k.kv("W1 · Wo",F("w1o")); k.kv("Wie lange",F("w1d")); k.kv("Anstrengung",F("w1a")); k.kv("Was mir gefällt",F("w1g")); }
+  if(w2) [1,2].filter(n=>F("w2q"+n)).forEach(n=>{ k.p(`W2 · Frage ${n}: ${F("w2q"+n)}`,{b:1,s:10}); k.p(["A","B","C","D"].map(x=>`${x}) ${F("w2q"+n+x)||"–"}${S.self["w2r"+n]===x?" (richtig)":""}`).join("   "),{s:10}); });
+ }
+ k.y+=4; k.p(`Texteingabe: ${inputNote()} (Hinweis, kein Beweis). Blockierte Einfügeversuche: ${S.blocked}.`,{s:9,c:k.GR});
+ const now=new Date(); k.foot(`Sport · Lauftraining · SOL 1 · erstellt ${now.toLocaleDateString("de-CH")} ${now.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}`);
+ const fname = ("Lauftraining SOL1 "+F("name")).replace(/[^A-Za-zÀ-ÿ0-9 _.-]/g,"").replace(/\s+/g," ").trim()+".pdf";
+ const blob = await d.blob();
+ if(!downloads){ try{ dl(blob,fname); S.pdf=true; save(); msg.textContent="✓ PDF wurde erstellt: "+fname+" (iPad: auf «Teilen» tippen und «In Dateien sichern» wählen)."; updateTabs(); }catch(_){ msg.textContent="Das PDF konnte nicht erstellt werden. Melde dich bei deiner Lehrperson."; } return; }
+ try{ await downloads.save({filename:fname,data:blob}); S.pdf=true; save(); msg.textContent="✓ PDF wurde gesichert: "+fname; updateTabs(); }
+ catch(err){ const c=err&&err.code; msg.textContent = c==="declined" ? "Du hast das Sichern abgebrochen. Tippe nochmals auf den Knopf." : c==="rate_limited" ? "Einen Moment warten, dann nochmals tippen." : "Das PDF konnte hier nicht gesichert werden. Öffne den Link in Safari oder melde dich bei deiner Lehrperson."; }
+}
+async function makeLoesungPDF(){
+ const msg=$("lpmsg");
+ const d=await newPdf(); d.addPage(); const k=pdfKit(d);
+ const sortR=id=>Object.entries(SORT[id].cols).forEach(([c,l])=>{ k.p(l+":",{b:1,s:10}); SORT[id].cards.filter(x=>x[1]===c).forEach(x=>k.r("- "+x[0],{ind:4,gap:.6,s:10.5})); });
+ k.head("Lösungen (Lehrperson)","Lösungen in Rot · gleiche Reihenfolge wie das PDF der SuS");
+ k.h2("P1 · Mythen-Check");
+ RF.forEach((q,i)=>{ k.need(16); k.p(`${i+1}. ${q.s}`,{s:10.5,gap:.2}); k.r(`${q.r==="R"?"richtig":"falsch"} – ${q.m}`,{s:10,ind:4}); });
+ k.h2("P2 · Herz, Lunge, Muskeln");
+ k.h3("Auftrag 1 · Wer macht was?"); sortR("organ");
+ k.h3("Auftrag 2 · Der Weg des Sauerstoffs"); ORDER.o2.forEach((t,i)=>k.r(`${i+1}. ${t}`,{ind:4,gap:.6,s:10.5}));
+ k.h3("Auftrag 3 · Puls-Experiment"); k.r("Individuelle Werte. Erwartung: Ruhepuls meist etwa 60–100 pro Minute, nach den Hampelmännern deutlich höher.",{s:10.5});
+ k.h3("Auftrag 4 · Warum steigt dein Puls?"); k.r(MODEL.puls,{s:10.5});
+ k.h2("P3 · Wie schnell soll ich laufen?");
+ k.h3("Auftrag 1 · Locker, mittel oder schnell?"); sortR("tempo");
+ k.h3("Auftrag 2 · Anstrengung"); k.r("Individuelle Einschätzung; 1–4 locker, 5–7 mittel, 8–10 schnell.",{s:10.5});
+ k.h3("Auftrag 3 · Ein Tipp für Luca"); k.r(MODEL.luca,{s:10.5});
+ k.h2("Prüfe dich selbst, Arbeitsjournal, Wahlposten"); k.p("Individuell, keine Musterlösung.",{s:10,c:k.GR});
+ k.foot("Sport · Lauftraining · SOL 1 · Lösungen (Lehrperson)");
+ const fname="08_SOL-Auftrag 1 Lauftraining Lösungen.pdf", blob=await d.blob();
+ if(!downloads){ try{ dl(blob,fname); msg.textContent="✓ Lösungs-PDF erstellt: "+fname; }catch(_){ msg.textContent="Das PDF konnte nicht erstellt werden."; } return; }
+ try{ await downloads.save({filename:fname,data:blob}); msg.textContent="✓ Lösungs-PDF gesichert: "+fname; }
+ catch(err){ msg.textContent = err&&err.code==="declined" ? "Abgebrochen." : "Das PDF konnte hier nicht gesichert werden. Öffne den Link in Safari."; }
+}
+
+render();
+}
+</script>
+</body>
+</html>
